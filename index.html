@@ -1,0 +1,1283 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>PET Saude Digital - Gestao de Participantes</title>
+    <meta name="theme-color" content="#1351b4" />
+    <meta name="apple-mobile-web-app-title" content="PET Saude" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+
+    <!-- Firebase SDK -->
+    <!-- <script type="module" src="./js/firebase-init.js"></script> -->
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Rawline:wght@400;500;600;700;800&family=Raleway:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <!-- Faixa institucional gov.br -->
+    <div class="gov-stripe" role="presentation" aria-hidden="true"></div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer"></div>
+
+    <!-- Confirm Dialog -->
+    <div class="confirm-overlay" id="confirmOverlay">
+      <div class="confirm-box">
+        <div class="icon-wrap">
+          <i data-lucide="alert-triangle" class="icon"></i>
+        </div>
+        <div class="confirm-title" id="confirm-title">Confirmar</div>
+        <div class="confirm-msg" id="confirm-msg"></div>
+        <div class="confirm-actions">
+          <button class="btn btn-secondary" onclick="closeConfirm()">
+            Cancelar
+          </button>
+          <button class="btn btn-danger" id="confirm-ok">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="app">
+      <!-- SIDEBAR -->
+      <nav class="sidebar" role="navigation" aria-label="Navegacao principal">
+        <div class="sidebar-header">
+          <div class="sidebar-brand">
+            <div class="brand-icon brand-icon-logo">
+              <img src="./img/logo-pet.png" alt="PET Saude Digital" />
+            </div>
+            <div class="brand-text">
+              <div class="brand-title">PET Saude Digital</div>
+              <div class="brand-subtitle">Gestao de Participantes</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="nav-section">
+          <div class="nav-section-label">Menu Principal</div>
+          <div
+            class="nav-item active"
+            onclick="navigate('dashboard')"
+            role="button"
+            tabindex="0"
+          >
+            <i data-lucide="layout-dashboard" class="icon nav-icon"></i>
+            Inicio
+          </div>
+          <div
+            class="nav-item"
+            onclick="navigate('classes')"
+            role="button"
+            tabindex="0"
+          >
+            <i data-lucide="calendar-days" class="icon nav-icon"></i>
+            Turmas
+          </div>
+          <div
+            class="nav-item"
+            onclick="navigate('users')"
+            role="button"
+            tabindex="0"
+          >
+            <i data-lucide="users" class="icon nav-icon"></i>
+            Participantes
+          </div>
+          <div
+            class="nav-item"
+            onclick="navigate('reports')"
+            role="button"
+            tabindex="0"
+          >
+            <i data-lucide="bar-chart-3" class="icon nav-icon"></i>
+            Relatorios
+          </div>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-label">Sistema</div>
+          <div
+            class="nav-item"
+            onclick="openSettings()"
+            role="button"
+            tabindex="0"
+          >
+            <i data-lucide="settings" class="icon nav-icon"></i>
+            Configuracoes
+          </div>
+        </div>
+
+        <div class="sync-status">
+          <div class="sync-row">
+            <div class="sync-dot" id="syncDot"></div>
+            <span class="sync-label" id="syncText">Local</span>
+          </div>
+          <div class="sync-time" id="syncTime"></div>
+        </div>
+      </nav>
+
+      <!-- MAIN CONTENT -->
+      <main class="main" id="mainScroll">
+        <!-- Mobile Header -->
+        <div class="mobile-header" id="mobileHeader">
+          <img
+            src="./img/logo-pet.png"
+            alt="PET Saude Digital"
+            class="mobile-header-logo"
+          />
+          <div style="flex: 1; min-width: 0">
+            <div class="mobile-header-title" id="mobileTitle">
+              PET Saude Digital
+            </div>
+            <div class="mobile-header-sub" id="mobileSub"></div>
+          </div>
+          <div id="mobileHeaderActions"></div>
+        </div>
+
+        <div class="main-inner">
+          <!-- DASHBOARD -->
+          <div class="page active" id="page-dashboard">
+            <div class="page-header">
+              <div>
+                <div class="page-title">PET Saude Digital</div>
+                <div class="page-sub" id="dash-sub">Carregando...</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="openSettings()">
+                <i data-lucide="settings" class="icon"></i>
+                Configuracoes
+              </button>
+            </div>
+
+            <div class="grid-4" id="dash-stats"></div>
+
+            <div class="grid-2">
+              <div>
+                <div class="section-title">Letramento Digital</div>
+                <div
+                  class="card"
+                  style="padding: 20px"
+                  id="dash-literacy"
+                ></div>
+              </div>
+              <div>
+                <div class="section-title">Perfil Digital</div>
+                <div class="card" style="padding: 20px" id="dash-digital"></div>
+              </div>
+            </div>
+
+            <div
+              class="flex justify-between items-center"
+              style="margin-bottom: 14px"
+            >
+              <div class="section-title" style="margin: 0">Turmas Recentes</div>
+              <button
+                class="btn btn-ghost btn-sm"
+                onclick="navigate('classes')"
+              >
+                Ver todas
+                <i
+                  data-lucide="arrow-right"
+                  class="icon"
+                  style="width: 14px; height: 14px"
+                ></i>
+              </button>
+            </div>
+            <div id="dash-classes"></div>
+
+            <div style="margin-top: 16px">
+              <div class="section-title">Avaliacoes Recentes</div>
+              <div id="dash-recent"></div>
+            </div>
+          </div>
+
+          <!-- CLASSES -->
+          <div class="page" id="page-classes">
+            <div class="page-header">
+              <div>
+                <div class="page-title">Turmas</div>
+                <div class="page-sub" id="classes-sub"></div>
+              </div>
+              <button class="btn btn-primary" onclick="openClassForm()">
+                <i data-lucide="plus" class="icon"></i>
+                Nova Turma
+              </button>
+            </div>
+
+            <div class="search-wrap">
+              <i data-lucide="search" class="icon"></i>
+              <input
+                class="search-input"
+                id="classSearch"
+                placeholder="Buscar turma..."
+                oninput="renderClasses()"
+              />
+            </div>
+
+            <div id="classes-list"></div>
+          </div>
+
+          <!-- CLASS DETAIL -->
+          <div class="page" id="page-classDetail">
+            <div class="page-header">
+              <div style="display: flex; align-items: center; gap: 12px">
+                <button
+                  class="btn btn-secondary btn-sm"
+                  onclick="navigate('classes')"
+                >
+                  <i data-lucide="chevron-left" class="icon"></i>
+                  Voltar
+                </button>
+                <div>
+                  <div
+                    class="page-title"
+                    id="detail-title"
+                    style="font-size: 20px"
+                  ></div>
+                  <div class="page-sub" id="detail-sub"></div>
+                </div>
+              </div>
+              <button
+                class="btn btn-success btn-sm"
+                onclick="exportClassPDF()"
+                id="detail-pdf-btn"
+                style="display: none"
+              >
+                <i data-lucide="file-down" class="icon"></i>
+                PDF
+              </button>
+            </div>
+
+            <div class="ws-tabs" id="detail-wstabs"></div>
+            <div class="session-pills" id="detail-sessions"></div>
+            <div id="detail-topic"></div>
+            <div id="detail-materials"></div>
+            <div id="detail-participants"></div>
+          </div>
+
+          <!-- USERS -->
+          <div class="page" id="page-users">
+            <div class="page-header">
+              <div>
+                <div class="page-title">Participantes</div>
+                <div class="page-sub" id="users-sub"></div>
+              </div>
+              <button class="btn btn-primary" onclick="openUserForm()">
+                <i data-lucide="user-plus" class="icon"></i>
+                Novo Participante
+              </button>
+            </div>
+
+            <div class="search-wrap">
+              <i data-lucide="search" class="icon"></i>
+              <input
+                class="search-input"
+                id="userSearch"
+                placeholder="Buscar nome ou CPF..."
+                oninput="renderUsers()"
+              />
+            </div>
+
+            <div class="pills" id="user-class-filters"></div>
+            <div class="pills" id="user-lit-filters"></div>
+            <div id="users-list"></div>
+          </div>
+
+          <!-- REPORTS -->
+          <div class="page" id="page-reports">
+            <div class="page-header">
+              <div>
+                <div class="page-title">Relatorios</div>
+                <div class="page-sub">Progresso do programa</div>
+              </div>
+            </div>
+
+            <div class="export-bar">
+              <div>
+                <div class="export-bar-title">Exportar relatorio por turma</div>
+                <div class="export-bar-desc">
+                  Selecione uma turma para gerar PDF
+                </div>
+              </div>
+              <button
+                class="btn btn-primary btn-sm"
+                onclick="exportReportPDF()"
+              >
+                <i data-lucide="download" class="icon"></i>
+                Exportar PDF
+              </button>
+            </div>
+
+            <div class="grid-4" id="rep-stats"></div>
+
+            <div class="section-title">Progresso por Oficina</div>
+            <div
+              class="card"
+              style="padding: 20px; margin-bottom: 20px"
+              id="rep-workshops"
+            ></div>
+
+            <div class="search-wrap">
+              <i data-lucide="search" class="icon"></i>
+              <input
+                class="search-input"
+                id="repSearch"
+                placeholder="Buscar participante..."
+                oninput="renderReports()"
+              />
+            </div>
+
+            <div class="pills" id="rep-class-filters"></div>
+
+            <div class="tabs-switcher">
+              <button
+                class="tab-btn active"
+                onclick="setRepTab('individual', this)"
+              >
+                Individuais
+              </button>
+              <button class="tab-btn" onclick="setRepTab('literacy', this)">
+                Por Nivel
+              </button>
+            </div>
+
+            <div id="rep-content"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- BOTTOM NAV (mobile) -->
+    <nav class="mobile-nav" role="navigation" aria-label="Navegacao mobile">
+      <div class="mobile-nav-inner">
+        <div
+          class="mnav-item active"
+          id="mnav-dashboard"
+          onclick="navigate('dashboard')"
+        >
+          <i data-lucide="layout-dashboard" class="icon"></i>
+          Inicio
+        </div>
+        <div class="mnav-item" id="mnav-classes" onclick="navigate('classes')">
+          <i data-lucide="calendar-days" class="icon"></i>
+          Turmas
+        </div>
+        <div class="mnav-item" id="mnav-users" onclick="navigate('users')">
+          <i data-lucide="users" class="icon"></i>
+          Participantes
+        </div>
+        <div class="mnav-item" id="mnav-reports" onclick="navigate('reports')">
+          <i data-lucide="bar-chart-3" class="icon"></i>
+          Relatorios
+        </div>
+        <div class="mnav-item" id="mnav-settings" onclick="openSettings()">
+          <i data-lucide="settings" class="icon"></i>
+          Config
+        </div>
+      </div>
+    </nav>
+
+    <!-- ========== MODAIS ========== -->
+
+    <!-- Class Form Modal -->
+    <div class="modal-overlay" id="classModal">
+      <div class="modal">
+        <div class="modal-handle"></div>
+        <div class="modal-header">
+          <div>
+            <div class="modal-title" id="classModalTitle">Nova Turma</div>
+          </div>
+          <button class="btn-close" onclick="closeModal('classModal')">
+            <i data-lucide="x" class="icon"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Nome da Turma *</label>
+            <input
+              class="form-input"
+              id="cls-name"
+              placeholder="Ex: Turma A - Manha"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Dia da Semana</label>
+            <div class="pills" id="cls-days"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Oficinas desta Turma</label>
+            <div class="pills" id="cls-workshops-select"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Horario</label>
+              <input
+                class="form-input"
+                id="cls-schedule"
+                placeholder="08:00 - 10:00"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Local / Unidade</label>
+              <input
+                class="form-input"
+                id="cls-location"
+                placeholder="UBS Central..."
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Descricao / Publico-alvo</label>
+            <textarea
+              class="form-input"
+              id="cls-description"
+              placeholder="Perfil da turma, observacoes..."
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal('classModal')">
+            Cancelar
+          </button>
+          <button class="btn btn-primary" onclick="saveClass()">
+            <i data-lucide="check" class="icon"></i>
+            Salvar Turma
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Form Modal -->
+    <div class="modal-overlay" id="userModal">
+      <div class="modal">
+        <div class="modal-handle"></div>
+        <div class="modal-header">
+          <div>
+            <div class="modal-title" id="userModalTitle">Novo Participante</div>
+          </div>
+          <button class="btn-close" onclick="closeModal('userModal')">
+            <i data-lucide="x" class="icon"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-section">Dados Pessoais</div>
+          <div class="form-group">
+            <label class="form-label">Nome Completo *</label>
+            <input
+              class="form-input"
+              id="usr-name"
+              placeholder="Nome completo"
+              autocomplete="name"
+            />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">CPF</label>
+              <input
+                class="form-input"
+                id="usr-cpf"
+                placeholder="000.000.000-00"
+                inputmode="numeric"
+                maxlength="14"
+                oninput="mascaraCPF(this)"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ano de Nascimento</label>
+              <input
+                class="form-input"
+                id="usr-birthYear"
+                placeholder="Ex: 1958"
+                inputmode="numeric"
+              />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Telefone / WhatsApp</label>
+              <input
+                class="form-input"
+                id="usr-phone"
+                placeholder="(XX) XXXXX-XXXX"
+                inputmode="tel"
+                autocomplete="tel"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label">E-mail</label>
+              <input
+                class="form-input"
+                id="usr-email"
+                placeholder="email@exemplo.com"
+                type="email"
+                autocomplete="email"
+              />
+            </div>
+          </div>
+
+          <div class="form-section">Letramento Digital</div>
+          <div class="form-group">
+            <label class="form-label">Nivel Inicial</label>
+            <div class="pills" id="usr-lit-pills"></div>
+            <div
+              id="usr-lit-desc"
+              class="form-hint"
+              style="
+                margin-top: 10px;
+                padding: 12px 14px;
+                border-radius: var(--radius-md);
+                border-left: 3px solid #94a3b8;
+                background: #f1f5f9;
+                line-height: 1.6;
+                transition: all 0.2s;
+              "
+            ></div>
+          </div>
+
+          <div class="form-section">Perfil Digital</div>
+          <div id="usr-toggles"></div>
+
+          <div class="form-section">Turmas Vinculadas</div>
+          <div id="usr-classes"></div>
+
+          <div class="form-section">Observacoes</div>
+          <div class="form-group">
+            <textarea
+              class="form-input"
+              id="usr-notes"
+              placeholder="Dificuldades, necessidades especiais..."
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal('userModal')">
+            Cancelar
+          </button>
+          <button class="btn btn-primary" id="userSaveBtn" onclick="saveUser()">
+            <i data-lucide="check" class="icon"></i>
+            Cadastrar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comment Modal -->
+    <div class="modal-overlay" id="commentModal">
+      <div class="modal">
+        <div class="modal-handle"></div>
+        <div class="modal-header">
+          <div>
+            <div class="modal-title" id="commentModalTitle">
+              Registrar Avaliacao
+            </div>
+            <div class="modal-sub" id="commentModalSub"></div>
+          </div>
+          <button class="btn-close" onclick="closeModal('commentModal')">
+            <i data-lucide="x" class="icon"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Nivel Observado neste Encontro</label>
+            <div class="pills" id="com-lit-pills"></div>
+            <div
+              id="com-lit-desc"
+              style="
+                margin-top: 10px;
+                padding: 12px 14px;
+                border-radius: var(--radius-md);
+                border-left: 3px solid #94a3b8;
+                background: #f1f5f9;
+                font-size: 12.5px;
+                color: var(--text-secondary);
+                line-height: 1.6;
+                transition: all 0.2s;
+                display: none;
+              "
+            ></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Data do Encontro</label>
+            <input class="form-input" id="com-date" type="date" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Avaliacao / Observacoes *</label>
+            <textarea
+              class="form-input"
+              id="com-text"
+              placeholder="Desempenho, dificuldades, avancos, participacao..."
+              style="min-height: 120px"
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            class="btn btn-secondary"
+            onclick="closeModal('commentModal')"
+          >
+            Cancelar
+          </button>
+          <button class="btn btn-primary" onclick="saveComment()">
+            <i data-lucide="check" class="icon"></i>
+            Salvar Avaliacao
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Detail Modal -->
+    <div class="modal-overlay" id="userDetailModal">
+      <div class="modal">
+        <div class="modal-handle"></div>
+        <div class="modal-header">
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 12px;
+              flex: 1;
+              min-width: 0;
+            "
+          >
+            <div class="avatar avatar-lg" id="ud-avatar"></div>
+            <div style="flex: 1; min-width: 0">
+              <div
+                class="modal-title text-ellipsis"
+                id="ud-name"
+                style="font-size: 15px"
+              ></div>
+              <div class="modal-sub" id="ud-pront"></div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center">
+            <button class="btn btn-secondary btn-sm" onclick="editFromDetail()">
+              <i
+                data-lucide="pencil"
+                class="icon"
+                style="width: 13px; height: 13px"
+              ></i>
+              Editar
+            </button>
+            <button class="btn-close" onclick="closeModal('userDetailModal')">
+              <i data-lucide="x" class="icon"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body" id="ud-body"></div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+      <div class="modal">
+        <div class="modal-handle"></div>
+        <div class="modal-header">
+          <div>
+            <div class="modal-title">Configuracoes</div>
+            <div class="modal-sub">Firebase e integracao</div>
+          </div>
+          <button class="btn-close" onclick="closeModal('settingsModal')">
+            <i data-lucide="x" class="icon"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <!-- Arquivo de Configuracao -->
+          <div class="settings-section">
+            <span>Arquivo de Configuracao</span>
+            <button
+              class="btn btn-secondary btn-sm"
+              onclick="exportConfigFile()"
+              style="margin: 0"
+            >
+              <i
+                data-lucide="download"
+                class="icon"
+                style="width: 13px; height: 13px"
+              ></i>
+              Exportar config
+            </button>
+          </div>
+          <div
+            class="dropzone"
+            onclick="document.getElementById('configFileInput').click()"
+            ondragover="
+              event.preventDefault();
+              this.style.borderColor = 'var(--gov-blue)';
+            "
+            ondragleave="this.style.borderColor = 'var(--border)'"
+            ondrop="handleConfigFileDrop(event)"
+          >
+            <i data-lucide="upload" class="icon"></i>
+            <div class="dropzone-title">Carregar pet-saude-config.json</div>
+            <div class="dropzone-desc">
+              Clique ou arraste o arquivo de configuracao aqui
+            </div>
+          </div>
+          <input
+            type="file"
+            id="configFileInput"
+            accept=".json"
+            style="display: none"
+            onchange="handleConfigFileUpload(event)"
+          />
+          <div
+            id="cfg-file-status"
+            style="
+              display: none;
+              font-size: 12.5px;
+              border-radius: var(--radius-lg);
+              padding: 10px 13px;
+              margin-bottom: 4px;
+            "
+          ></div>
+          <hr
+            style="
+              border: none;
+              border-top: 1px solid var(--border-light);
+              margin: 20px 0;
+            "
+          />
+
+          <!-- Firebase -->
+          <div class="settings-section">Firebase Firestore</div>
+          <div class="form-group">
+            <label class="form-label">API Key</label>
+            <input
+              class="form-input settings-field"
+              id="cfg-apiKey"
+              placeholder="AIzaSy..."
+              style="font-family: &quot;DM Mono&quot;, monospace"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Project ID</label>
+            <input
+              class="form-input settings-field"
+              id="cfg-projectId"
+              placeholder="meu-projeto-12345"
+              style="font-family: &quot;DM Mono&quot;, monospace"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">App ID</label>
+            <input
+              class="form-input settings-field"
+              id="cfg-appId"
+              placeholder="1:123456789:web:abc..."
+              style="font-family: &quot;DM Mono&quot;, monospace"
+            />
+          </div>
+
+          <div class="settings-section">Status da Conexao</div>
+          <div
+            id="settings-status"
+            style="
+              font-size: 13px;
+              color: var(--text-secondary);
+              padding: 14px;
+              background: var(--bg-elevated);
+              border-radius: var(--radius);
+              border: 1px solid var(--border-light);
+            "
+          >
+            Configure as credenciais acima e salve.
+          </div>
+          <div style="display: flex; gap: 8px; margin-top: 14px">
+            <button
+              class="btn btn-secondary"
+              style="flex: 1; justify-content: center"
+              onclick="testFirebaseConnection()"
+            >
+              <i data-lucide="wifi" class="icon"></i>
+              Testar Conexao
+            </button>
+          </div>
+          <hr
+            style="
+              border: none;
+              border-top: 1px solid var(--border-light);
+              margin: 20px 0;
+            "
+          />
+
+          <!-- Google Drive -->
+          <div class="settings-section">Google Drive - Upload de Materiais</div>
+          <div class="form-group">
+            <label class="form-label">Google OAuth2 Client ID</label>
+            <input
+              class="form-input settings-field"
+              id="cfg-googleClientId"
+              placeholder="123456789-abc...apps.googleusercontent.com"
+              style="
+                font-family: &quot;DM Mono&quot;, monospace;
+                font-size: 12px;
+              "
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nome da Pasta no Drive (opcional)</label>
+            <input
+              class="form-input settings-field"
+              id="cfg-driveFolderName"
+              placeholder="PET Saude Digital - Materiais"
+            />
+          </div>
+          <hr
+            style="
+              border: none;
+              border-top: 1px solid var(--border-light);
+              margin: 20px 0;
+            "
+          />
+
+          <!-- Oficinas -->
+          <div class="settings-section">
+            <span>Gerenciar Oficinas</span>
+            <button
+              class="btn btn-primary btn-sm"
+              onclick="openWorkshopForm()"
+              style="margin: 0"
+            >
+              <i
+                data-lucide="plus"
+                class="icon"
+                style="width: 13px; height: 13px"
+              ></i>
+              Nova Oficina
+            </button>
+          </div>
+          <div id="cfg-workshops-list" style="margin-bottom: 18px"></div>
+          <hr
+            style="
+              border: none;
+              border-top: 1px solid var(--border-light);
+              margin: 20px 0;
+            "
+          />
+
+          <!-- Niveis de Letramento -->
+          <div class="settings-section">
+            <span>Niveis de Letramento Digital</span>
+            <button
+              class="btn btn-primary btn-sm"
+              onclick="saveLiteracyLevels()"
+              style="margin: 0"
+            >
+              <i
+                data-lucide="save"
+                class="icon"
+                style="width: 13px; height: 13px"
+              ></i>
+              Salvar Niveis
+            </button>
+          </div>
+          <div class="form-hint" style="margin-bottom: 14px">
+            Personalize os nomes e descricoes de cada nivel. As alteracoes
+            afetam todo o sistema imediatamente.
+          </div>
+          <div id="cfg-literacy-list"></div>
+          <hr
+            style="
+              border: none;
+              border-top: 1px solid var(--border-light);
+              margin: 20px 0;
+            "
+          />
+
+          <!-- Dados -->
+          <div class="settings-section">Dados</div>
+          <div style="display: flex; gap: 8px">
+            <button
+              class="btn btn-secondary btn-sm"
+              style="flex: 1; justify-content: center"
+              onclick="exportJSON()"
+            >
+              <i
+                data-lucide="file-output"
+                class="icon"
+                style="width: 13px; height: 13px"
+              ></i>
+              Exportar JSON
+            </button>
+            <button
+              class="btn btn-secondary btn-sm"
+              style="flex: 1; justify-content: center"
+              onclick="importJSON()"
+            >
+              <i
+                data-lucide="file-input"
+                class="icon"
+                style="width: 13px; height: 13px"
+              ></i>
+              Importar JSON
+            </button>
+          </div>
+          <input
+            type="file"
+            id="importFile"
+            accept=".json"
+            style="display: none"
+            onchange="handleImport(event)"
+          />
+        </div>
+        <div class="modal-footer">
+          <button
+            class="btn btn-secondary"
+            onclick="closeModal('settingsModal')"
+          >
+            Fechar
+          </button>
+          <button class="btn btn-primary" onclick="saveSettings()">
+            <i data-lucide="save" class="icon"></i>
+            Salvar Configuracoes
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Workshop Modal -->
+    <div class="modal-overlay" id="workshopModal">
+      <div class="modal">
+        <div class="modal-handle"></div>
+        <div class="modal-header">
+          <div>
+            <div class="modal-title" id="wsModalTitle">Nova Oficina</div>
+          </div>
+          <button class="btn-close" onclick="closeModal('workshopModal')">
+            <i data-lucide="x" class="icon"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="ws-id" />
+          <div class="form-group">
+            <label class="form-label">Nome Completo</label>
+            <input
+              class="form-input"
+              id="ws-label"
+              placeholder="Ex: Oficina 1 - Gov.br"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nome Curto</label>
+            <input class="form-input" id="ws-short" placeholder="Ex: Gov.br" />
+            <div class="form-hint">Nome exibido nas abas e relatorios.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cor</label>
+            <input
+              class="form-input"
+              id="ws-color"
+              type="color"
+              style="height: 44px; padding: 4px; cursor: pointer"
+              value="#7C3AED"
+            />
+          </div>
+          <div class="form-section">Encontros</div>
+          <div id="ws-sessions-container"></div>
+          <button
+            class="btn btn-secondary btn-sm"
+            onclick="addSessionField()"
+            style="width: 100%; justify-content: center; margin-top: 4px"
+          >
+            <i
+              data-lucide="plus"
+              class="icon"
+              style="width: 13px; height: 13px"
+            ></i>
+            Adicionar Encontro
+          </button>
+        </div>
+        <div class="modal-footer">
+          <button
+            class="btn btn-secondary"
+            onclick="closeModal('workshopModal')"
+          >
+            Cancelar
+          </button>
+          <button class="btn btn-primary" onclick="saveWorkshop()">
+            <i data-lucide="check" class="icon"></i>
+            Salvar Oficina
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Materials Modal -->
+    <div class="modal-overlay" id="materialsModal">
+      <div class="modal">
+        <div class="modal-handle"></div>
+        <div class="modal-header">
+          <div>
+            <div class="modal-title" id="materialsModalTitle">Materiais</div>
+            <div class="modal-sub" id="materialsModalSub"></div>
+          </div>
+          <button class="btn-close" onclick="closeModal('materialsModal')">
+            <i data-lucide="x" class="icon"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <!-- Auth notice -->
+          <div
+            id="mat-auth-notice"
+            class="card"
+            style="
+              padding: 14px;
+              margin-bottom: 14px;
+              background: var(--gov-amber-light);
+              border-color: #f5daa3;
+            "
+          >
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 13px;
+                font-weight: 600;
+                color: var(--gov-amber);
+              "
+            >
+              <i data-lucide="alert-circle" class="icon"></i>
+              Configure o Client ID do Google nas Configuracoes para habilitar
+              uploads.
+            </div>
+          </div>
+
+          <!-- Auth button -->
+          <div id="mat-auth-btn-wrap" style="margin-bottom: 14px">
+            <button
+              class="btn btn-primary"
+              onclick="driveSignIn()"
+              style="width: 100%; justify-content: center"
+            >
+              <i data-lucide="log-in" class="icon"></i>
+              Conectar com Google Drive
+            </button>
+          </div>
+
+          <!-- User row -->
+          <div
+            id="mat-user-row"
+            style="
+              display: none;
+              align-items: center;
+              justify-content: space-between;
+              margin-bottom: 14px;
+              padding: 10px 14px;
+              background: var(--bg-elevated);
+              border-radius: var(--radius);
+              border: 1px solid var(--border-light);
+            "
+          >
+            <div style="display: flex; align-items: center; gap: 8px">
+              <i
+                data-lucide="user-circle"
+                class="icon"
+                style="color: var(--gov-blue)"
+              ></i>
+              <span
+                id="mat-user-name"
+                style="font-size: 13px; font-weight: 600"
+              ></span>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="driveSignOut()">
+              <i
+                data-lucide="log-out"
+                class="icon"
+                style="width: 13px; height: 13px"
+              ></i>
+              Sair
+            </button>
+          </div>
+
+          <!-- Upload section -->
+          <div id="mat-upload-section">
+            <div
+              id="mat-dropzone"
+              class="dropzone"
+              ondragover="
+                event.preventDefault();
+                this.style.borderColor = 'var(--gov-blue)';
+                this.style.background = 'var(--gov-blue-ghost)';
+              "
+              ondragleave="
+                this.style.borderColor = 'var(--border)';
+                this.style.background = 'var(--bg-elevated)';
+              "
+              ondrop="handleFileDrop(event)"
+            >
+              <i data-lucide="cloud-upload" class="icon"></i>
+              <div class="dropzone-title">Arraste um arquivo aqui</div>
+              <div class="dropzone-desc">
+                ou clique para selecionar (PDF, PPT, DOC, imagens...)
+              </div>
+            </div>
+            <input
+              type="file"
+              id="mat-file-input"
+              style="display: none"
+              onchange="handleFileSelected(event)"
+            />
+
+            <!-- File preview -->
+            <div
+              id="mat-file-preview"
+              style="display: none; margin-bottom: 14px"
+            >
+              <div class="material-item">
+                <div class="material-icon-wrap">
+                  <i data-lucide="file" class="icon"></i>
+                </div>
+                <div class="material-info">
+                  <div class="material-title" id="mat-file-name"></div>
+                  <div class="material-meta" id="mat-file-size"></div>
+                </div>
+                <button class="icon-btn danger" onclick="clearFileSelection()">
+                  <i
+                    data-lucide="x"
+                    class="icon"
+                    style="width: 13px; height: 13px"
+                  ></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Progress -->
+            <div
+              id="mat-progress-wrap"
+              style="display: none; margin-bottom: 14px"
+            >
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  margin-bottom: 6px;
+                "
+              >
+                <span style="font-size: 12px; font-weight: 600"
+                  >Enviando...</span
+                >
+                <span
+                  style="
+                    font-size: 12px;
+                    font-weight: 700;
+                    color: var(--gov-blue);
+                  "
+                  id="mat-progress-pct"
+                  >0%</span
+                >
+              </div>
+              <div class="progress-wrap">
+                <div
+                  class="progress-bar"
+                  id="mat-progress-bar"
+                  style="width: 0%"
+                ></div>
+              </div>
+            </div>
+
+            <button
+              class="btn btn-primary"
+              id="mat-upload-btn"
+              onclick="uploadFileToDrive()"
+              style="width: 100%; justify-content: center; display: none"
+            >
+              <i data-lucide="upload" class="icon"></i>
+              Enviar para o Drive
+            </button>
+          </div>
+
+          <!-- Materials list -->
+          <div class="form-section" style="margin-top: 20px">
+            Arquivos Enviados
+          </div>
+          <div id="materials-list"></div>
+        </div>
+        <div class="modal-footer">
+          <button
+            class="btn btn-secondary"
+            onclick="closeModal('materialsModal')"
+          >
+            Fechar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Avaliacoes Modal -->
+    <div class="modal-overlay" id="avaliacoesModal">
+      <div class="modal">
+        <div class="modal-handle"></div>
+        <div class="modal-header">
+          <div>
+            <div class="modal-title">Todas as Avaliacoes</div>
+            <div class="modal-sub">Historico completo de avaliacoes</div>
+          </div>
+          <button class="btn-close" onclick="closeModal('avaliacoesModal')">
+            <i data-lucide="x" class="icon"></i>
+          </button>
+        </div>
+        <div class="modal-body" id="avaliacoes-list"></div>
+        <div class="modal-footer">
+          <button
+            class="btn btn-secondary"
+            onclick="closeModal('avaliacoesModal')"
+          >
+            Fechar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dossie Overlay -->
+    <div
+      class="dossie-overlay"
+      id="dossieOverlay"
+      onclick="if (event.target === this) closeDossie();"
+    >
+      <div class="dossie-panel">
+        <div class="dossie-header">
+          <div id="dossie-avatar"></div>
+          <div style="flex: 1; min-width: 0">
+            <div class="modal-title text-ellipsis" id="dossie-name"></div>
+            <div class="modal-sub" id="dossie-meta"></div>
+          </div>
+          <button class="btn-close" onclick="closeDossie()">
+            <i data-lucide="x" class="icon"></i>
+          </button>
+        </div>
+        <div class="dossie-body" id="dossie-body"></div>
+      </div>
+    </div>
+
+    <!-- ========== SCRIPTS ========== -->
+    <script src="./js/core-data.js"></script>
+    <script src="./js/ui-common.js"></script>
+    <script src="./js/dashboard.js"></script>
+    <script src="./js/classes.js"></script>
+    <script src="./js/users.js"></script>
+    <script src="./js/reports.js"></script>
+    <script src="./js/pdf-export.js"></script>
+    <script src="./js/materials-drive.js"></script>
+    <script src="./js/firebase-sync.js"></script>
+    <script src="./js/init.js"></script>
+  </body>
+</html>
