@@ -3,7 +3,7 @@
 // Sugestão: use a data do deploy, ex: "20250616-1"
 const VERSION = "20260714-1";
 const CACHE = "pet-saude-v" + VERSION;
-const BASE = "/pet-saude-acompanhamento-usuarios";
+const BASE = "/acompanhamento";
 const ASSETS = [
   BASE + "/index.html",
   BASE + "/manifest.json",
