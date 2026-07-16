@@ -11,7 +11,7 @@ fbInit();
 // Close modal on overlay click
 document.querySelectorAll(".modal-overlay").forEach((overlay) => {
   overlay.addEventListener("click", (e) => {
-    if (e.target === overlay) overlay.classList.remove("open");
+    if (e.target === overlay) closeModal(overlay.id);
   });
 });
 
